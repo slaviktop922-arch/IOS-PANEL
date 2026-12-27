@@ -136,7 +136,9 @@ class StatusOverlayView(context: Context) : View(context) {
         val wifiX = right - 66f * unit
         val signalX = right - 111f * unit
         drawSignal(canvas, signalX, 8f * unit, unit)
-        if (wifiConnected) drawWifi(canvas, wifiX, 16f * unit, unit)
+        paint.alpha = if (wifiConnected) 255 else 115
+        drawWifi(canvas, wifiX, 16f * unit, unit)
+        paint.alpha = 255
         drawBattery(canvas, batteryX, 9f * unit, unit, batteryPercent)
     }
 
@@ -147,14 +149,9 @@ class StatusOverlayView(context: Context) : View(context) {
             val topY = top + (15f - heights[index]) * unit
             val right = left + 3.1f * unit
             val bottom = top + 15f * unit
-            if (signalLevel < 0) {
-                paint.style = Paint.Style.STROKE
-                paint.strokeWidth = 1.1f * unit
-                paint.alpha = 105
-            } else {
-                paint.style = Paint.Style.FILL
-                paint.alpha = if (index < signalLevel) 255 else 75
-            }
+            paint.style = Paint.Style.FILL
+            // Keep the iPhone-like cellular glyph visible before phone permission is granted.
+            paint.alpha = if (signalLevel < 0) 190 else if (index < signalLevel) 255 else 72
             canvas.drawRoundRect(RectF(left, topY, right, bottom), 1.2f * unit, 1.2f * unit, paint)
         }
         paint.alpha = 255
@@ -163,7 +160,7 @@ class StatusOverlayView(context: Context) : View(context) {
 
     private fun drawWifi(canvas: Canvas, cx: Float, cy: Float, s: Float) {
         paint.style = Paint.Style.STROKE
-        paint.strokeWidth = 2.1f * s
+        paint.strokeWidth = 2.35f * s
         paint.strokeCap = Paint.Cap.ROUND
         val path = Path().apply {
             moveTo(cx - 10f*s, cy - 3f*s); quadTo(cx, cy - 13f*s, cx + 10f*s, cy - 3f*s)

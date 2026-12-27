@@ -146,8 +146,8 @@ class MainActivity : Activity() {
     private fun refreshStatus() {
         val overlayGranted = Settings.canDrawOverlays(this)
         val phoneGranted = Build.VERSION.SDK_INT < 23 || checkSelfPermission(Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED
-        statusText.text = "Наложение: " + if (overlayGranted) "разрешено" else "нужно разрешение" +
-            "\nУровень мобильного сигнала: " + if (phoneGranted) "доступен" else "нужно разрешение"
+        statusText.text = "Наложение: ${if (overlayGranted) "разрешено" else "нужно разрешение"}" +
+            "\\nУровень мобильного сигнала: ${if (phoneGranted) "доступен" else "нужно разрешение"}"
     }
 
     private fun addSection(parent: LinearLayout, title: String) {

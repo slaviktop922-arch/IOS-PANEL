@@ -130,26 +130,32 @@ class StatusOverlayView(context: Context) : View(context) {
             drawAlarm(canvas, alarmX, 18f * density * scale, 6.7f * density * scale)
         }
 
+        val unit = density * scale
         val right = width - 16f * density
-        val batteryX = right - 27f * density
-        val wifiX = right - 66f * density
-        val signalX = right - 111f * density
-        drawSignal(canvas, signalX, 8f * density, density, scale)
-        if (wifiConnected) drawWifi(canvas, wifiX, 16f * density, density * scale)
-        drawBattery(canvas, batteryX, 9f * density, density, batteryPercent)
+        val batteryX = right - 27f * unit
+        val wifiX = right - 66f * unit
+        val signalX = right - 111f * unit
+        drawSignal(canvas, signalX, 8f * unit, unit)
+        if (wifiConnected) drawWifi(canvas, wifiX, 16f * unit, unit)
+        drawBattery(canvas, batteryX, 9f * unit, unit, batteryPercent)
     }
 
-    private fun drawSignal(canvas: Canvas, x: Float, top: Float, density: Float, scale: Float) {
+    private fun drawSignal(canvas: Canvas, x: Float, top: Float, unit: Float) {
         val heights = floatArrayOf(5f, 8f, 11f, 15f)
-        val activeBars = if (signalLevel < 0) 0 else signalLevel
         for (index in heights.indices) {
-            val left = x + index * 5f * density * scale
-            val topY = top * scale + (15f - heights[index]) * density * scale
-            val right = left + 3.1f * density * scale
-            val bottom = top * scale + 15f * density * scale
-            paint.style = if (activeBars < 0) Paint.Style.STROKE else Paint.Style.FILL
-            paint.alpha = if (index < activeBars || activeBars == 0 && signalLevel < 0) 255 else 100
-            canvas.drawRoundRect(RectF(left, topY, right, bottom), 1.2f * density, 1.2f * density, paint)
+            val left = x + index * 5f * unit
+            val topY = top + (15f - heights[index]) * unit
+            val right = left + 3.1f * unit
+            val bottom = top + 15f * unit
+            if (signalLevel < 0) {
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = 1.1f * unit
+                paint.alpha = 105
+            } else {
+                paint.style = Paint.Style.FILL
+                paint.alpha = if (index < signalLevel) 255 else 75
+            }
+            canvas.drawRoundRect(RectF(left, topY, right, bottom), 1.2f * unit, 1.2f * unit, paint)
         }
         paint.alpha = 255
         paint.style = Paint.Style.FILL
